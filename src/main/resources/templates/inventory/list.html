@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario - Farmasis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wrapper {
+            display: flex;
+            flex: 1;
+        }
+
+        #sidebar {
+            min-width: 250px;
+            max-width: 250px;
+            background: #343a40;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        #sidebar .sidebar-header {
+            padding: 20px;
+            background: #343a40;
+        }
+
+        #sidebar ul.components {
+            padding: 20px 0;
+            border-bottom: 1px solid #47748b;
+        }
+
+        #sidebar ul p {
+            color: #fff;
+            padding: 10px;
+        }
+
+        #sidebar ul li a {
+            padding: 10px;
+            font-size: 1.1em;
+            display: block;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        #sidebar ul li a:hover {
+            color: #343a40;
+            background: #fff;
+        }
+
+        #content {
+            width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3>Farmasis</h3>
+            </div>
+
+            <ul class="list-unstyled components">
+                <p>Menu</p>
+                <li>
+                    <a th:href="@{/}"><i class="bi bi-house-door"></i> Home</a>
+                </li>
+                <li>
+                    <a th:href="@{/inventory}"><i class="bi bi-box-seam"></i> Inventario</a>
+                </li>
+                <li>
+                    <a th:href="@{/customers}"><i class="bi bi-people"></i> Clientes</a>
+                </li>
+                <li>
+                    <a th:href="@{/sales}"><i class="bi bi-cart"></i> Ventas</a>
+                </li>
+                <li>
+                    <a th:href="@{/logout}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-dark">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="container">
+                <h2>Gestión de Inventario</h2>
+                <hr>
+                <a th:href="@{/inventory/new}" class="btn btn-primary mb-3">Agregar Producto</a>
+                <table class="table table-striped table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Referencia</th>
+                            <th>Categoría</th>
+                            <th>Vencimiento</th>
+                            <th>Cantidad</th>
+                            <th>Precio Compra</th>
+                            <th>Precio Venta</th>
+                            <th>Margen</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${listProducts}">
+                            <td th:text="${product.name}"></td>
+                            <td th:text="${product.reference}"></td>
+                            <td th:text="${product.category.displayName}"></td>
+                            <td th:text="${product.expirationDate}"></td>
+                            <td th:text="${product.quantityAvailable}"></td>
+                            <td th:text="${product.purchasePrice}"></td>
+                            <td th:text="${product.salePrice}"></td>
+                            <td th:text="${product.margin}"></td>
+                            <td>
+                                <a th:href="@{/inventory/edit/{id}(id=${product.id})}"
+                                    class="btn btn-primary btn-sm">Editar</a>
+                                <a th:href="@{/inventory/delete/{id}(id=${product.id})}" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('¿Estás seguro de eliminar este producto?')">Eliminar</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarCollapse').addEventListener('click', function () {
+            var sidebar = document.getElementById('sidebar');
+            if (sidebar.style.marginLeft === '-250px') {
+                sidebar.style.marginLeft = '0';
+            } else {
+                sidebar.style.marginLeft = '-250px';
+            }
+        });
+    </script>
+</body>
+
+</html>

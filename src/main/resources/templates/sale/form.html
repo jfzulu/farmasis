@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva Venta - Farmasis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wrapper {
+            display: flex;
+            flex: 1;
+        }
+
+        #sidebar {
+            min-width: 250px;
+            max-width: 250px;
+            background: #343a40;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        #sidebar .sidebar-header {
+            padding: 20px;
+            background: #343a40;
+        }
+
+        #sidebar ul.components {
+            padding: 20px 0;
+            border-bottom: 1px solid #47748b;
+        }
+
+        #sidebar ul p {
+            color: #fff;
+            padding: 10px;
+        }
+
+        #sidebar ul li a {
+            padding: 10px;
+            font-size: 1.1em;
+            display: block;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        #sidebar ul li a:hover {
+            color: #343a40;
+            background: #fff;
+        }
+
+        #content {
+            width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3>Farmasis</h3>
+            </div>
+
+            <ul class="list-unstyled components">
+                <p>Menu</p>
+                <li>
+                    <a th:href="@{/}"><i class="bi bi-house-door"></i> Home</a>
+                </li>
+                <li>
+                    <a th:href="@{/inventory}"><i class="bi bi-box-seam"></i> Inventario</a>
+                </li>
+                <li>
+                    <a th:href="@{/customers}"><i class="bi bi-people"></i> Clientes</a>
+                </li>
+                <li>
+                    <a th:href="@{/sales}"><i class="bi bi-cart"></i> Ventas</a>
+                </li>
+                <li>
+                    <a th:href="@{/logout}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-dark">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="container">
+                <h2>Nueva Venta</h2>
+                <hr>
+
+                <form action="#" th:action="@{/sales/save}" th:object="${sale}" method="POST">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Cliente</label>
+                            <select th:field="*{customer}" class="form-select" required>
+                                <option value="" disabled selected>Seleccione un cliente</option>
+                                <option th:each="cust : ${listCustomers}" th:value="${cust.id}" th:text="${cust.name}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Método de Pago</label>
+                            <select th:field="*{paymentMethod}" class="form-select" required>
+                                <option value="" disabled selected>Seleccione método de pago</option>
+                                <option th:each="method : ${T(dev.jfzulu.farmasis.entity.PaymentMethod).values()}"
+                                    th:value="${method}" th:text="${method.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Descuento (%)</label>
+                            <input type="number" th:field="*{discount}" class="form-control" min="0" max="100"
+                                value="0">
+                        </div>
+                    </div>
+
+                    <h4>Productos</h4>
+                    <table class="table table-bordered" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody">
+                            <!-- Initial Row -->
+                            <tr class="item-row" th:each="item, itemStat : *{items}">
+                                <td>
+                                    <select th:field="*{items[__${itemStat.index}__].product}"
+                                        class="form-select product-select" required>
+                                        <option value="" disabled selected>Seleccione producto</option>
+                                        <option th:each="prod : ${listProducts}" th:value="${prod.id}"
+                                            th:text="${prod.name} + ' (Stock: ' + ${prod.quantityAvailable} + ') - $' + ${prod.salePrice}">
+                                        </option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" th:field="*{items[__${itemStat.index}__].quantity}"
+                                        class="form-control quantity-input" min="1" required>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm remove-row">Eliminar</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn btn-info mb-3" id="addRow">Agregar Producto</button>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Registrar Venta</button>
+                        <a th:href="@{/sales}" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var products = /*[[${listProducts}]]*/[];
+        /*]]>*/
+
+        document.getElementById('sidebarCollapse').addEventListener('click', function () {
+            var sidebar = document.getElementById('sidebar');
+            if (sidebar.style.marginLeft === '-250px') {
+                sidebar.style.marginLeft = '0';
+            } else {
+                sidebar.style.marginLeft = '-250px';
+            }
+        });
+
+        // Dynamic Rows Logic
+        let rowIndex = document.querySelectorAll('.item-row').length;
+
+        document.getElementById('addRow').addEventListener('click', function () {
+            const tbody = document.getElementById('itemsBody');
+            const row = document.createElement('tr');
+            row.className = 'item-row';
+
+            let options = '<option value="" disabled selected>Seleccione producto</option>';
+            products.forEach(prod => {
+                options += `<option value="${prod.id}">${prod.name} (Stock: ${prod.quantityAvailable}) - $${prod.salePrice}</option>`;
+            });
+
+            row.innerHTML = `
+            <td>
+                <select name="items[${rowIndex}].product" class="form-select product-select" required>
+                    ${options}
+                </select>
+            </td>
+            <td>
+                <input type="number" name="items[${rowIndex}].quantity" class="form-control quantity-input" min="1" required>
+            </td>
+            <td>
+                <button type="button" class="btn btn-danger btn-sm remove-row">Eliminar</button>
+            </td>
+        `;
+
+            tbody.appendChild(row);
+            rowIndex++;
+        });
+
+        document.getElementById('itemsBody').addEventListener('click', function (e) {
+            if (e.target.classList.contains('remove-row')) {
+                e.target.closest('tr').remove();
+            }
+        });
+    </script>
+</body>
+
+</html>
